@@ -1,11 +1,8 @@
 import { Request, Response } from "express";
 import { env } from "../config/env";
+import { testConnection } from "../db/sequelize";
 
 export const healthController = {
-  /**
-   * GET /health
-   * Endpoint simples para verificar se a API está no ar.
-   */
   check: (_req: Request, res: Response) => {
     res.status(200).json({
       status: "ok",
@@ -14,5 +11,22 @@ export const healthController = {
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
     });
+  },
+
+  checkDatabase: async (_req: Request, res: Response) => {
+    const isConnected = await testConnection();
+    if (isConnected) {
+      res.status(200).json({
+        status: "ok",
+        database: "connected",
+        timestamp: new Date().toISOString(),
+      });
+    } else {
+      res.status(503).json({
+        status: "error",
+        database: "disconnected",
+        timestamp: new Date().toISOString(),
+      });
+    }
   },
 };
